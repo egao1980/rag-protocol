@@ -82,3 +82,34 @@
          (chunks (rag-protocol:ingest
                   pipe (list (rag-protocol:make-rag-document :id "a" :text "alpha")))))
     (ok (rag-protocol:rag-chunk-sparse (first chunks)))))
+
+(defun %fuse-hit (id)
+  (rag-protocol:make-rag-hit
+   :chunk (rag-protocol:make-rag-chunk :id id :text id) :score 1f0))
+
+(defun %fused-scores (hits)
+  (mapcar (lambda (h)
+            (cons (rag-protocol:rag-chunk-id (rag-protocol:rag-hit-chunk h))
+                  (rag-protocol:rag-hit-score h)))
+          hits))
+
+(deftest linear-fuse-keeps-weights-across-empty-lists
+  (dolist (fuse-fn (list (lambda (lists weights)
+                           (rag-protocol:linear-fuse lists :weights weights
+                                                           :top-k 1))
+                         (lambda (lists weights)
+                           (rag-protocol:fuse
+                            (rag-protocol:make-linear-fusion :weights weights)
+                            lists :top-k 1))))
+    ;; Empty list first: weight 1 belongs to "x".
+    (ok (equal '(("x" . 1f0))
+               (%fused-scores
+                (funcall fuse-fn
+                         (list nil (list (%fuse-hit "x")) (list (%fuse-hit "y")))
+                         '(0 1 0)))))
+    ;; Empty list between: weight 1 belongs to "y".
+    (ok (equal '(("y" . 1f0))
+               (%fused-scores
+                (funcall fuse-fn
+                         (list (list (%fuse-hit "x")) nil (list (%fuse-hit "y")))
+                         '(0 0 1)))))))

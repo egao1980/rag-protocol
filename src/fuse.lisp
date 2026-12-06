@@ -36,14 +36,15 @@
       1f0))
 
 (defun linear-fuse (hit-lists &key weights top-k)
-  "Min-max normalize each list, then weighted sum. NIL weights → equal 1/n."
-  (let* ((lists (remove nil hit-lists))
-         (n (length lists))
+  "Min-max normalize each list, then weighted sum. WEIGHTS pair with HIT-LISTS
+by position; empty lists add nothing. NIL weights → equal 1/n over non-empty lists."
+  (let* ((n (count-if-not #'null hit-lists))
          (ws (or weights
-                 (make-list n :initial-element (if (plusp n) (/ 1d0 n) 1d0))))
+                 (make-list (length hit-lists)
+                            :initial-element (if (plusp n) (/ 1d0 n) 1d0))))
          (scores (make-hash-table :test 'equal))
          (chunks (make-hash-table :test 'equal)))
-    (loop for hits in lists
+    (loop for hits in hit-lists
           for w-raw in ws
           for w = (float w-raw 1d0)
           do (let ((nums (mapcar #'rag-hit-score hits)))
@@ -89,7 +90,8 @@
   (rrf-fuse (remove nil hit-lists) :k (rrf-fusion-k fusion) :top-k top-k))
 
 (defmethod fuse ((fusion linear-fusion) hit-lists &key top-k)
-  (linear-fuse (remove nil hit-lists)
+  ;; Keep empty lists: weights are positional.
+  (linear-fuse hit-lists
                :weights (linear-fusion-weights fusion)
                :top-k top-k))
 
