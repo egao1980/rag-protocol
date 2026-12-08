@@ -107,14 +107,12 @@
     (list nil)))
 
 (defun %unix-seconds (value)
-  "Integer unix seconds, or a datetime-protocol INSTANT if that package is loaded."
+  "Integer unix seconds, or a datetime-protocol INSTANT."
   (cond
     ((null value) nil)
     ((integerp value) value)
-    ((and (find-package '#:datetime-protocol)
-          (let ((pred (find-symbol "INSTANTP" '#:datetime-protocol)))
-            (and pred (funcall pred value))))
-     (funcall (find-symbol "INSTANT-SECONDS" '#:datetime-protocol) value))
+    ((datetime-protocol:instantp value)
+     (datetime-protocol:instant-seconds value))
     (t nil)))
 
 (defun %chunk-unix (chunk)
@@ -133,12 +131,9 @@
      (let ((start (%unix-seconds (getf interval :start)))
            (end (%unix-seconds (getf interval :end))))
        (and start end (<= start unix) (< unix end))))
-    ((and (find-package '#:datetime-protocol)
-          (let ((pred (find-symbol "INTERVALP" '#:datetime-protocol)))
-            (and pred (funcall pred interval))))
-     (funcall (find-symbol "INTERVAL-CONTAINS-P" '#:datetime-protocol)
-              interval
-              (funcall (find-symbol "MAKE-INSTANT" '#:datetime-protocol) unix)))
+    ((datetime-protocol:intervalp interval)
+     (datetime-protocol:interval-contains-p
+      interval (datetime-protocol:make-instant unix)))
     (t t)))
 
 (defun %kinds-as-list (kind)

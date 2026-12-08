@@ -1,9 +1,9 @@
 (defsystem "rag-protocol"
-  :version "0.1.4"
+  :version "0.1.5"
   :description "CLOS RAG protocol (chunk / store / rerank / retrieve) for cl-stack"
   :author "egao1980"
   :license "MIT"
-  :depends-on ("llm-protocol")
+  :depends-on ("llm-protocol" "datetime-protocol")
   :serial t
   :pathname "src"
   :components ((:file "package")

@@ -159,3 +159,18 @@
     (ng (rag-protocol:chunk-matches-filter
          (%chunk-md "d" "x" (%vec 1) '(:ts 100 :kind :document))
          '(:kind :text)))))
+
+(deftest datetime-instant-and-interval-filter
+  (let ((ts (datetime-protocol:make-instant 100))
+        (iv (datetime-protocol:make-interval
+             (datetime-protocol:make-instant 50)
+             (datetime-protocol:make-instant 200))))
+    (ok (rag-protocol:chunk-matches-filter
+         (%chunk-md "a" "x" (%vec 1) (list :ts ts))
+         (list :interval iv)))
+    (ng (rag-protocol:chunk-matches-filter
+         (%chunk-md "b" "x" (%vec 1) '(:ts 300))
+         (list :interval iv)))
+    (ok (rag-protocol:chunk-matches-filter
+         (%chunk-md "c" "x" (%vec 1) '(:ts 100))
+         (list :since (datetime-protocol:make-instant 50))))))
