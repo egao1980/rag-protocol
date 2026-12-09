@@ -1,7 +1,7 @@
 (defsystem "rag-protocol"
   :version "0.1.5"
   :description "CLOS RAG protocol (chunk / store / rerank / retrieve) for cl-stack"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ("llm-protocol" "datetime-protocol")
   :serial t
