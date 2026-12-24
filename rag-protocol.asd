@@ -17,7 +17,7 @@
   :in-order-to ((test-op (test-op "rag-protocol/tests"))))
 
 (defsystem "rag-protocol/tests"
-  :depends-on ("rag-protocol" "rove")
+  :depends-on ("rag-protocol" (:version "rove" "0.15.1") (:version "rove-fixtures" "0.1.2"))
   :pathname "tests"
   :serial t
   :components ((:file "package")
